@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cacheLife, cacheTag } from "next/cache";
 import { leagueLogo, playerImage, teamCrest } from "./assets";
 import { isLive } from "./format";
@@ -13,7 +14,8 @@ import type {
   TeamResponse,
 } from "./types";
 
-const BASE = "https://www.fotmob.com/api/data";
+const SITE = "https://www.fotmob.com";
+const BASE = `${SITE}/api/data`;
 
 const HEADERS = {
   Accept: "application/json",
@@ -22,12 +24,106 @@ const HEADERS = {
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
 };
 
-async function getJson<T>(path: string, noStore = false): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    headers: HEADERS,
+// FotMob signs browser API calls with an x-mas header built from constants that
+// rotate with each web deploy. These are the values at the time of writing; the
+// discovery below refreshes them and a 401 triggers a re-discovery.
+type Signer = { secret: string; foo: string; buildTime: string };
+
+const FALLBACK_SIGNER: Signer = {
+  secret: "b0373f4d0743707732472d658ccc12ff7577eca80b90710e21b9b814883c99ea",
+  foo: "production:edf0a35fc44505537e6c0141bc19582a03ffb240",
+  buildTime: "1796391363542",
+};
+
+const SIGNER_TTL = 6 * 60 * 60 * 1000;
+const FALLBACK_TTL = 60 * 1000;
+
+let signer: Signer | null = null;
+let signerExpires = 0;
+let signerLookup: Promise<Signer> | null = null;
+let clockOffset = 0;
+
+async function discoverSigner(): Promise<Signer> {
+  const home = await fetch(`${SITE}/`, { headers: HEADERS, signal: AbortSignal.timeout(10_000) });
+  if (!home.ok) throw new Error(`FotMob homepage failed (${home.status})`);
+
+  const appPath = (await home.text()).match(/\/_next\/static\/chunks\/pages\/_app-[^"']+\.js/)?.[0];
+  if (!appPath) throw new Error("FotMob app chunk not found");
+
+  const app = await fetch(`${SITE}${appPath}`, { headers: HEADERS, signal: AbortSignal.timeout(10_000) });
+  if (!app.ok) throw new Error(`FotMob app chunk failed (${app.status})`);
+
+  const source = await app.text();
+  const masAt = source.indexOf('"x-mas"');
+  const secret =
+    source.match(/JSON\.stringify\(\w+\)\}\s*([0-9a-f]{64})/i)?.[1] ??
+    (masAt === -1 ? undefined : source.slice(masAt, masAt + 4000).match(/([0-9a-f]{64})/i)?.[1]);
+  const foo = source.match(/foo:"([^"]+)"/)?.[1];
+  const buildTime = source.match(/buildTime:"(\d+)"/)?.[1];
+
+  if (!secret || !foo || !buildTime) throw new Error("FotMob signer constants not found");
+  return { secret, foo, buildTime };
+}
+
+async function getSigner(refresh = false): Promise<Signer> {
+  if (refresh) {
+    signer = null;
+    signerExpires = 0;
+  }
+  if (signer && Date.now() < signerExpires) return signer;
+
+  signerLookup ??= discoverSigner()
+    .then((found) => {
+      signer = found;
+      signerExpires = Date.now() + SIGNER_TTL;
+      return found;
+    })
+    .catch(() => {
+      signer = FALLBACK_SIGNER;
+      signerExpires = Date.now() + FALLBACK_TTL;
+      return FALLBACK_SIGNER;
+    })
+    .finally(() => {
+      signerLookup = null;
+    });
+
+  await signerLookup;
+  return signer ?? FALLBACK_SIGNER;
+}
+
+function masHeader(url: string, current: Signer) {
+  const body = { url, code: Date.now() + clockOffset, foo: current.foo, buildTime: current.buildTime };
+  const signature = createHash("md5")
+    .update(JSON.stringify(body) + current.secret)
+    .digest("hex")
+    .toUpperCase();
+  return Buffer.from(JSON.stringify({ body, signature })).toString("base64");
+}
+
+async function fotmobFetch(path: string, noStore: boolean, retried = false, refresh = false): Promise<Response> {
+  const url = `${BASE}${path}`;
+  const current = await getSigner(refresh);
+  const res = await fetch(url, {
+    headers: { ...HEADERS, "x-mas": masHeader(url, current) },
     cache: noStore ? "no-store" : undefined,
     signal: AbortSignal.timeout(12_000),
   });
+
+  if (res.status !== 401 || retried) return res;
+
+  if (res.headers.get("x-mas-rejected") === "code-expired") {
+    const server = Date.parse(res.headers.get("date") ?? "");
+    if (!Number.isNaN(server) && Math.abs(server - Date.now()) < 60 * 60 * 1000) {
+      clockOffset = server - Date.now();
+    }
+    return fotmobFetch(path, noStore, true);
+  }
+
+  return fotmobFetch(path, noStore, true, true);
+}
+
+async function getJson<T>(path: string, noStore = false): Promise<T> {
+  const res = await fotmobFetch(path, noStore);
 
   if (!res.ok) {
     throw new Error(`FotMob request failed (${res.status}) for ${path}`);
