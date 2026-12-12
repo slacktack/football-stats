@@ -1,3 +1,4 @@
+import { Follow } from "@/components/favorites";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -183,6 +184,7 @@ async function TeamContent({
               </Link>
             )}
             <h1 className="kit-hero-name">{details.name}</h1>
+            <Follow team={{ id: details.id, name: details.name }} label />
             <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[12.5px] font-semibold">
               {teamRow && (
                 <span>

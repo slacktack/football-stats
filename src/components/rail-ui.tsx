@@ -2,136 +2,93 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { ActivityIcon, HomeIcon, SearchIcon, TrophyIcon } from "./icons";
-import { DotMatrix } from "./dot-matrix";
+import { useSyncExternalStore } from "react";
+import { ActivityIcon, StarIcon, TrophyIcon, HomeIcon, SearchIcon } from "./icons";
 
-const RAIL_KEY = "touchline-rail";
-const RAIL_EVENT = "touchline-rail-change";
-
-const NAV = [
-  { href: "/", code: "00", label: "Matches", Icon: HomeIcon, is: (p: string, live: boolean) => p === "/" && !live },
-  { href: "/?filter=live", code: "01", label: "Live", Icon: ActivityIcon, is: (p: string, live: boolean) => p === "/" && live },
-  { href: "/leagues", code: "02", label: "Comps", Icon: TrophyIcon, is: (p: string) => p.startsWith("/league") },
-  { href: "/search", code: "03", label: "Search", Icon: SearchIcon, is: (p: string) => p.startsWith("/search") },
-];
-
-function subscribeRail(callback: () => void) {
-  window.addEventListener(RAIL_EVENT, callback);
-  return () => window.removeEventListener(RAIL_EVENT, callback);
+function subscribe(notify: () => void) {
+  window.addEventListener("touchline-rail", notify);
+  return () => window.removeEventListener("touchline-rail", notify);
 }
-
-/* The DOM attribute is the source of truth: the pre-hydration script in
-   layout.tsx sets it from localStorage before first paint, so reading it
-   here (rather than localStorage during render) keeps the server HTML and
-   the hydration render identical. */
-function getRailSnapshot() {
-  return document.documentElement.dataset.rail === "compact";
-}
-
-function getRailServerSnapshot() {
-  return false;
-}
-
 export function CollapseButton() {
-  const compact = useSyncExternalStore(subscribeRail, getRailSnapshot, getRailServerSnapshot);
-
-  function flip() {
-    const next = !compact;
-    const root = document.documentElement;
-    if (next) root.dataset.rail = "compact";
-    else delete root.dataset.rail;
-    try {
-      localStorage.setItem(RAIL_KEY, next ? "1" : "0");
-    } catch {
-      /* storage blocked */
-    }
-    window.dispatchEvent(new Event(RAIL_EVENT));
-  }
-
+  const compact = useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.dataset.rail === "compact",
+    () => false,
+  );
+  const label = compact ? "Expand sidebar" : "Collapse sidebar";
   return (
     <button
-      type="button"
-      className="tl-collapse"
-      onClick={flip}
-      aria-label={compact ? "Expand rail" : "Collapse rail"}
+      className="icon-btn fold"
+      title={label}
+      aria-label={label}
       aria-expanded={!compact}
+      onClick={() => {
+        if (compact) delete document.documentElement.dataset.rail;
+        else document.documentElement.dataset.rail = "compact";
+        try {
+          localStorage.setItem("touchline-rail", compact ? "0" : "1");
+        } catch {}
+        window.dispatchEvent(new Event("touchline-rail"));
+      }}
     >
-      <span aria-hidden="true">{compact ? "»" : "«"}</span>
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        aria-hidden="true"
+      >
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <path d="M9 4v16" />
+      </svg>
     </button>
   );
 }
 
-export function RailBrand() {
-  return (
-    <Link href="/" className="tl-brand" aria-label="Touchline console home">
-      <span className="relative block" style={{ height: 44, width: 200 }}>
-        <DotMatrix text="touchline" gap={3.2} />
-      </span>
-    </Link>
-  );
-}
+const navigation = [
+  { href: "/", label: "Matches", Icon: HomeIcon },
+  { href: "/?filter=live", label: "Live now", Icon: ActivityIcon },
+  { href: "/?filter=favorites", label: "Favorites", Icon: StarIcon },
+  { href: "/leagues", label: "Leagues", Icon: TrophyIcon },
+];
 
-export function RailNav({ onGo }: { onGo?: () => void }) {
-  const pathname = usePathname();
-  const live = useSearchParams().get("filter") === "live";
+export function openSearch(term = "") {
+  window.dispatchEvent(new CustomEvent("touchline-search", { detail: term }));
+}
+export function RailNav({ mobile = false }: { mobile?: boolean }) {
+  const path = usePathname();
+  const filter = useSearchParams().get("filter");
+  const active =
+    path === "/"
+      ? filter === "live" || filter === "favorites"
+        ? "/?filter=" + filter
+        : "/"
+      : path.startsWith("/league")
+        ? "/leagues"
+        : path;
   return (
-    <nav aria-label="Primary">
-      <p className="tl-rail-k">Navigate</p>
-      <ul className="tl-nav">
-        {NAV.map(({ href, code, label, Icon, is }) => {
-          const active = is(pathname, live);
-          return (
-            <li key={href}>
-              <Link href={href} aria-current={active ? "page" : undefined} onClick={onGo} title={label}>
-                <span className="tl-nav-sweep" aria-hidden="true" />
-                <span className="tl-nav-i">
-                  <Icon size={16} />
-                </span>
-                <span className="tl-nav-l">{label}</span>
-                <span className="tl-nav-c">{code}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+    <nav className={mobile ? "mobile-nav" : "rail-links"} aria-label="Primary">
+      {navigation.map(({ href, label, Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          prefetch={false}
+          aria-label={label}
+          title={label}
+          aria-current={active === href ? "page" : undefined}
+        >
+          <Icon size={20} />
+          <span>{label}</span>
+        </Link>
+      ))}
+      {mobile && (
+        <button onClick={() => openSearch()}>
+          <SearchIcon size={20} />
+          <span>Search</span>
+        </button>
+      )}
     </nav>
-  );
-}
-
-function two(value: number) {
-  return String(value).padStart(2, "0");
-}
-
-export function RailClock({ count }: { count: number }) {
-  const [now, setNow] = useState<Date | null>(null);
-
-  useEffect(() => {
-    const tick = () => setNow(new Date());
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const zone = now ? Intl.DateTimeFormat().resolvedOptions().timeZone.split("/").pop() : "";
-
-  return (
-    <div className="tl-status">
-      <div className="tl-status-row">
-        <span className="tl-live-k">
-          <i className="tl-led" aria-hidden="true" /> Live
-        </span>
-        <b>{now ? `${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}` : "--:--:--"}</b>
-      </div>
-      <div className="tl-leds" aria-hidden="true">
-        {Array.from({ length: Math.max(4, Math.min(count, 10)) }, (_, index) => (
-          <i key={index} className="tl-led" style={{ "--d": index } as React.CSSProperties} />
-        ))}
-      </div>
-      <div className="tl-status-row tl-status-dim">
-        <span>{zone || "Local"}</span>
-        <span>{count} live</span>
-      </div>
-    </div>
   );
 }

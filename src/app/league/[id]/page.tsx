@@ -20,7 +20,6 @@ import {
   SkeletonRows,
 } from "@/components/ui";
 import { K, Panel, Phos, Spark } from "@/components/tl";
-import { PixelField } from "@/components/pixel-field";
 import { leagueLogo } from "@/lib/assets";
 import { getLeague } from "@/lib/fotmob";
 import { countryName } from "@/lib/format";
@@ -150,7 +149,6 @@ async function LeagueContent({
   return (
     <div className="tl-view shell py-6 md:py-8">
       <section className="card relative overflow-hidden p-4 sm:p-5">
-        <PixelField className="tl-field-right" step={22} />
         <Image
           src={leagueLogo(league.details.id)}
           alt=""

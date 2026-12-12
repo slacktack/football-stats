@@ -1,3 +1,5 @@
+import { Follow } from "@/components/favorites";
+import { COMPETITIONS as LEAGUES } from "@/lib/matchday";
 import { LocalTime } from "@/components/local-time";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -5,7 +7,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronRightIcon, SearchIcon, SparkIcon } from "@/components/icons";
 import { EmptyState, SkeletonRows } from "@/components/ui";
-import { Chip, K, Panel, TermBar } from "@/components/tl";
+import { Chip, K, Panel } from "@/components/tl";
 import { leagueLogo, playerImage, teamCrest } from "@/lib/assets";
 import { isLive } from "@/lib/format";
 import { searchGrouped } from "@/lib/fotmob";
@@ -28,15 +30,6 @@ const POPULAR = [
   { label: "Champions League", href: "/league/42" },
 ];
 
-const LEAGUES = [
-  { id: 47, name: "Premier League" },
-  { id: 87, name: "LaLiga" },
-  { id: 54, name: "Serie A" },
-  { id: 53, name: "Bundesliga" },
-  { id: 55, name: "Ligue 1" },
-  { id: 42, name: "Champions League" },
-];
-
 export default function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense fallback={<SearchSkeleton />}>
@@ -48,22 +41,18 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
 async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const query = typeof sp.q === "string" ? sp.q.trim() : "";
-  const groups: SearchGroup[] = query
-    ? await searchGrouped(query).catch(() => [])
-    : [];
-  const sections = groups.filter(
-    (group) => group.title.key !== "all" && group.suggestions.length > 0,
-  );
+  const groups: SearchGroup[] = query ? await searchGrouped(query).catch(() => []) : [];
+  const sections = groups.filter((group) => group.title.key !== "all" && group.suggestions.length > 0);
   const total = sections.reduce((count, group) => count + group.suggestions.length, 0);
 
   return (
     <div className="tl-view shell py-6 md:py-9">
       <div className="mx-auto max-w-4xl">
         <div className="tl-term-out">
-          <TermBar path="/search" dim={query ? `${total} hits` : "index"} />
+          <h1 className="px-4 pt-4 text-xl font-bold">Search {query ? `· ${total} results` : ""}</h1>
           <form action="/search" className="flex items-center gap-2.5 px-4 py-3">
             <span className="tl-acc shrink-0" aria-hidden="true">
-              $
+              <SearchIcon size={18} />
             </span>
             <input
               type="search"
@@ -124,7 +113,9 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
               <SparkIcon size={16} className="mt-0.5 shrink-0 text-accent" />
               <p className="text-[11.5px] leading-relaxed text-muted">
                 Tip: press{" "}
-                <kbd className="border border-line bg-card-2/60 px-1 py-0.5 font-mono text-[10.5px] text-ink">⌘ K</kbd>{" "}
+                <kbd className="border border-line bg-card-2/60 px-1 py-0.5 font-mono text-[10.5px] text-ink">
+                  ⌘ K
+                </kbd>{" "}
                 anywhere to search without leaving the page.
               </p>
             </div>
@@ -172,22 +163,28 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
 
 function TeamResult({ suggestion }: { suggestion: SearchSuggestion }) {
   return (
-    <Link href={`/team/${suggestion.id}`} className="tl-tr group grid-cols-[26px_minmax(0,1fr)_auto]">
-      <Image
-        src={teamCrest(suggestion.id)}
-        alt=""
-        width={26}
-        height={26}
-        className="h-[26px] w-[26px] shrink-0 object-contain"
-      />
-      <span className="min-w-0">
-        <span className="block truncate text-[12px] font-semibold text-ink transition-colors group-hover:text-accent">
-          {suggestion.name}
+    <div className="flex items-center">
+      <Link
+        href={`/team/${suggestion.id}`}
+        className="tl-tr group min-w-0 flex-1 grid-cols-[26px_minmax(0,1fr)_auto]"
+      >
+        <Image
+          src={teamCrest(suggestion.id)}
+          alt=""
+          width={26}
+          height={26}
+          className="h-[26px] w-[26px] shrink-0 object-contain"
+        />
+        <span className="min-w-0">
+          <span className="block truncate text-[12px] font-semibold text-ink transition-colors group-hover:text-accent">
+            {suggestion.name}
+          </span>
+          <span className="tl-k tl-k-dim block truncate">{suggestion.leagueName ?? "Team"}</span>
         </span>
-        <span className="tl-k tl-k-dim block truncate">{suggestion.leagueName ?? "Team"}</span>
-      </span>
-      <ChevronRightIcon size={14} className="shrink-0 text-dim" />
-    </Link>
+        <ChevronRightIcon size={14} className="shrink-0 text-dim" />
+      </Link>
+      {suggestion.name && <Follow team={{ id: suggestion.id, name: suggestion.name }} />}
+    </div>
   );
 }
 
@@ -213,9 +210,22 @@ function SearchRow({ suggestion }: { suggestion: SearchSuggestion }) {
     <Link href={href} className="flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-hover">
       <span className="tl-frame flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden bg-card-2/60">
         {isPlayer ? (
-          <PlayerPhoto playerId={suggestion.id} alt="" width={36} height={36} className="h-9 w-9 object-cover object-top" />
+          <PlayerPhoto
+            playerId={suggestion.id}
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9 object-cover object-top"
+          />
         ) : (
-          <SafeImage src={image} label={suggestion.name ?? ""} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
+          <SafeImage
+            src={image}
+            label={suggestion.name ?? ""}
+            alt=""
+            width={24}
+            height={24}
+            className="h-6 w-6 object-contain"
+          />
         )}
       </span>
       <span className="min-w-0 flex-1">
@@ -225,7 +235,7 @@ function SearchRow({ suggestion }: { suggestion: SearchSuggestion }) {
             ? [suggestion.position, suggestion.teamName].filter(Boolean).join(" · ")
             : isLeague
               ? "Competition"
-              : suggestion.leagueName ?? "Team"}
+              : (suggestion.leagueName ?? "Team")}
         </span>
       </span>
       <ChevronRightIcon size={14} className="shrink-0 text-dim" />
@@ -249,8 +259,12 @@ function MatchResult({ suggestion }: { suggestion: SearchSuggestion }) {
           <span className="text-muted">Full time</span>
         ) : suggestion.matchDate ? (
           <>
-            <span className="block text-muted"><LocalTime value={suggestion.matchDate} kind="short" /></span>
-            <span className="block"><LocalTime value={suggestion.matchDate} /></span>
+            <span className="block text-muted">
+              <LocalTime value={suggestion.matchDate} kind="short" />
+            </span>
+            <span className="block">
+              <LocalTime value={suggestion.matchDate} />
+            </span>
           </>
         ) : (
           "Fixture"

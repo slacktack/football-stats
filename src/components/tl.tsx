@@ -295,27 +295,6 @@ export function Scrub({ ticks = 120 }: { ticks?: number }) {
   );
 }
 
-/** Dot-matrix wave: each character is a pixel that lights in sequence,
-    and lights again on hover. Non-string children pass through unsplit. */
-export function Wave({ text, className = "", onInk = false }: { text: ReactNode; className?: string; onInk?: boolean }) {
-  const shell = `tl-wave ${onInk ? "on-ink" : ""} ${className}`;
-  if (typeof text !== "string") {
-    return <span className={shell}>{text}</span>;
-  }
-  const words = text.split(" ");
-  let index = 0;
-  return (
-    <span className={shell}>
-      {words.map((word, wordIndex) => (
-        <span key={wordIndex} className="tl-word">
-          {word.split("").map((char, charIndex) => (
-            <span key={charIndex} style={{ "--d": index++ } as CSSProperties}>
-              {char}
-            </span>
-          ))}
-          {wordIndex < words.length - 1 ? <span style={{ "--d": index++ } as CSSProperties}> </span> : null}
-        </span>
-      ))}
-    </span>
-  );
+export function Wave({ text, className = "" }: { text: ReactNode; className?: string; onInk?: boolean }) {
+  return <span className={className}>{text}</span>;
 }

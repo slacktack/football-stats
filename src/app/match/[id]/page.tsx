@@ -181,12 +181,13 @@ async function MatchContent({
         {tab === "summary" && (
           <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="space-y-4">
-              {videoId && facts?.highlights?.url && (
+              {(finished || facts?.highlights?.url) && (
                 <HighlightsPlayer
+                  key={videoId ?? id}
                   videoId={videoId}
-                  url={facts.highlights.url}
-                  thumbnail={facts.highlights.image}
-                  source={facts.highlights.source}
+                  url={facts?.highlights?.url}
+                  thumbnail={facts?.highlights?.image}
+                  search={`${home.name} vs ${away.name} ${status.utcTime?.slice(0,10) ?? ""}`}
                   title={`${home.name} ${status.scoreStr ?? "vs"} ${away.name}`}
                 />
               )}

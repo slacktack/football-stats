@@ -1,56 +1,67 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
-import { LiveDot } from "./ui";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { RefreshIcon } from "./icons";
 
 export function LiveRefresher({
   active,
-  interval = 25_000,
+  interval = 30_000,
+  onRefresh,
 }: {
   active: boolean;
   interval?: number;
+  onRefresh?: (signal: AbortSignal) => Promise<void>;
 }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const [secondsAgo, setSecondsAgo] = useState(0);
-
+  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+  const running = useRef<AbortController | null>(null);
+  const refresh = useCallback(() => {
+    if (running.current) return;
+    if (!onRefresh) {
+      startTransition(() => router.refresh());
+      return;
+    }
+    const controller = new AbortController();
+    running.current = controller;
+    startTransition(async () => {
+      try {
+        await onRefresh(controller.signal);
+        if (!controller.signal.aborted) setFailed(false);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      } finally {
+        if (running.current === controller) running.current = null;
+      }
+    });
+  }, [onRefresh, router]);
   useEffect(() => {
     if (!active) return;
-    const tick = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        setSecondsAgo(0);
-        startTransition(() => router.refresh());
-      }
-    }, interval);
-    const counter = window.setInterval(() => setSecondsAgo((value) => value + 1), 1000);
-    return () => {
-      window.clearInterval(tick);
-      window.clearInterval(counter);
+    const tick = () => {
+      if (document.visibilityState === "visible") refresh();
     };
-  }, [active, interval, router]);
-
+    const timer = window.setInterval(tick, interval);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+      running.current?.abort();
+      running.current = null;
+    };
+  }, [active, interval, refresh]);
   if (!active) return null;
-
   return (
-    <div className="flex items-center gap-2.5">
-      <LiveDot />
-      <span className="tl-k hidden text-live sm:inline">Auto sync</span>
-      <span className="tl-k text-live sm:hidden">Auto</span>
-      <span className="h-3 w-px bg-line" aria-hidden="true" />
+    <div className="sync">
       <button
-        type="button"
-        onClick={() => {
-          setSecondsAgo(0);
-          startTransition(() => router.refresh());
-        }}
-        className="tl-k flex items-center gap-1.5 text-live transition-opacity hover:opacity-70"
+        onClick={refresh}
+        disabled={pending}
         aria-label="Refresh scores"
+        title={failed ? "Showing last known scores. Retry now" : "Refresh scores"}
       >
-        <RefreshIcon size={11} className={isPending ? "animate-spin" : ""} />
-        <span className="tl-num text-[11.5px]">
-          {secondsAgo < 2 ? "NOW" : `${secondsAgo}S`}
+        <RefreshIcon size={14} className={pending ? "animate-spin" : ""} />
+        <span role="status" data-failed={failed}>
+          {failed ? "Scores delayed · Retry" : pending ? "Updating…" : "Auto refresh"}
         </span>
       </button>
     </div>

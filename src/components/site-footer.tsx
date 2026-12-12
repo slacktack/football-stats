@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Brand } from "./brand";
-import { Ruler } from "./tl";
 
 const LINKS = [
   { href: "/", label: "Scores" },
@@ -13,13 +12,11 @@ export function SiteFooter() {
   return (
     <footer className="mt-16 hidden border-t border-line md:block">
       <div className="shell py-8">
-        <Ruler n={64} />
         <div className="mt-5 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-md">
             <Brand compact />
             <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-              Every match, every league, every number. Live scores, tables, lineups and
-              telemetry from the competitions that matter.
+              Live scores, fixtures, lineups and player stats.
             </p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2">

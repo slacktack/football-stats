@@ -296,7 +296,7 @@ export function normalizeSearchResults(groups: SearchGroup[], term = ""): Search
             ? `${suggestion.leagueName ?? "Match"}${suggestion.matchDate ? ` · ${new Date(suggestion.matchDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}`
             : "Competition",
       href: hrefForSuggestion(suggestion),
-      image: imageForSuggestion(suggestion),
+      image: suggestion.type === "match" && suggestion.homeTeamId ? teamCrest(suggestion.homeTeamId) : imageForSuggestion(suggestion),
       secondaryImage:
         suggestion.type === "match" ? teamCrest(suggestion.awayTeamId ?? "") : undefined,
       meta:
@@ -315,7 +315,7 @@ async function fetchVariants(term: string) {
 export async function searchFotMob(term: string): Promise<SearchResult[]> {
   const cleaned = term.trim();
   if (cleaned.length < 2) return [];
-  return normalizeSearchResults(await fetchVariants(cleaned), cleaned);
+  return normalizeSearchResults(await searchSuggest(cleaned), cleaned);
 }
 
 const SECTION_TITLES = { player: "Players", team: "Teams", league: "Competitions", match: "Matches" } as const;

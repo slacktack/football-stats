@@ -1,274 +1,127 @@
-import { LocalTime } from "@/components/local-time";
-import Image from "next/image";
 import Link from "next/link";
-import { leagueLogo } from "@/lib/assets";
-import { hueClass } from "@/lib/hue";
-import { isLive, scorePair, statusLabel, statusTone } from "@/lib/format";
-import type { MatchStatus } from "@/lib/types";
-import { ChevronRightIcon } from "./icons";
-import { Wave } from "./tl";
-import { Crest, LiveDot } from "./ui";
+import { useState } from "react";
+import { leagueLogo, teamCrest } from "@/lib/assets";
+import { isLive, scorePair, statusLabel } from "@/lib/format";
+import { COMPETITIONS, type Game } from "@/lib/matchday";
+import type { TeamRef } from "@/lib/types";
+import { ChevronDownIcon, ChevronRightIcon } from "./icons";
+import { LocalTime } from "./local-time";
+import { MatchStar } from "./favorites";
+import { SafeImage } from "./safe-image";
 
-export type MatchRowData = {
-  id: string | number;
-  home: { id: string | number; name: string; shortName?: string; score?: number };
-  away: { id: string | number; name: string; shortName?: string; score?: number };
-  status: MatchStatus;
-};
-
-function TeamLine({
-  team,
-  redCards,
-  winner,
-  loser,
-  live,
-  side = "away",
-}: {
-  team: MatchRowData["home"];
-  redCards: number;
-  winner: boolean;
-  loser: boolean;
-  live: boolean;
-  side?: "home" | "away";
-}) {
+function Team({ team, cards }: { team: TeamRef; cards?: number }) {
   return (
-    <div
-      className={`flex min-w-0 items-center gap-2.5 ${side === "home" ? "sm:flex-row-reverse sm:text-right" : ""}`}
-    >
-      <Crest id={team.id} name={team.name} size={30} />
-      <span
-        className={`min-w-0 flex-1 truncate text-[13.5px] leading-tight transition-all duration-200 ${
-          winner
-            ? "font-bold text-ink"
-            : live
-              ? "font-semibold text-ink group-hover:tracking-[0.01em] group-hover:text-accent"
-              : loser
-                ? "text-dim group-hover:text-muted"
-                : "text-muted group-hover:text-ink"
-        }`}
-      >
-        {team.name}
-      </span>
-      {redCards > 0 && (
-        <span className="tl-chip tl-chip-alert inline-flex h-4 min-w-4 shrink-0 items-center justify-center !px-1 !py-0 text-[10px] leading-none font-bold">
-          {redCards}
+    <span className="row-side">
+      <span title={team.name}>{team.name}</span>
+      {!!cards && <i title={cards + " red card(s)"}>{cards > 1 ? cards : ""}</i>}
+      <SafeImage src={teamCrest(team.id)} label={team.name} alt="" width={25} height={25} />
+    </span>
+  );
+}
+function MatchRow({ game: g, pinned, byTime }: { game: Game; pinned: boolean; byTime: boolean }) {
+  const s = g.status;
+  const live = isLive(s);
+  const played = s.started || s.finished;
+  const [home, away] = scorePair(g);
+  const fixture = g.home.name + " vs " + g.away.name;
+  return (
+    <div className="fixture" data-live={live}>
+      <Link href={"/match/" + g.id} prefetch={false}>
+        <span className="row-status">
+          {byTime && (
+            <SafeImage
+              className="league-logo"
+              src={leagueLogo(g.leagueId)}
+              width={19}
+              height={19}
+              label={g.competition}
+              title={g.competition}
+              alt=""
+            />
+          )}
+          {live && <i />}
+          {played || s.cancelled ? statusLabel(s) : <LocalTime value={s.utcTime} />}
+        </span>
+        <Team team={g.home} cards={s.numberOfHomeRedCards} />
+        <strong>
+          {played && !s.cancelled ? (
+            <>
+              <span>{home}</span> – <span>{away}</span>
+            </>
+          ) : (
+            "vs"
+          )}
+        </strong>
+        <Team team={g.away} cards={s.numberOfAwayRedCards} />
+      </Link>
+      {s.finished && !s.cancelled ? (
+        <Link
+          className="highlights-link"
+          href={`/match/${g.id}#highlights`}
+          prefetch={false}
+          title="Find highlights"
+          aria-label={`Find highlights for ${fixture}`}
+        >
+          <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true" fill="none">
+            <circle cx="11" cy="11" r="9" stroke="currentColor" />
+            <path d="M9 6.8v8.4l6-4.2Z" fill="currentColor" />
+          </svg>
+        </Link>
+      ) : (
+        <span className="row-tail">
+          <ChevronRightIcon size={16} />
         </span>
       )}
-      {winner && (
-        <span className="tl-k shrink-0 text-[color:var(--tl-teal)]" aria-hidden="true">
-          ▲
-        </span>
-      )}
+      <MatchStar id={g.id} name={fixture} pinned={pinned} />
     </div>
   );
 }
 
-/* Live minutes off the status label — "62'", "45+2'", "HT". No digits, no bar. */
-function minuteOf(status: MatchStatus) {
-  const raw = statusLabel(status).match(/\d+/);
-  const minute = raw ? Number(raw[0]) : 0;
-  return minute > 0 && minute <= 120 ? minute : 0;
-}
-
-export function MatchRow({
-  match,
-  href,
-  className = "",
-}: {
-  match: MatchRowData;
-  href?: string;
-  className?: string;
-}) {
-  const live = isLive(match.status);
-  const finished = Boolean(match.status.finished);
-  const tone = statusTone(match.status);
-  const [homeScore, awayScore] = scorePair(match);
-  const showScore = Boolean(match.status.started || match.status.finished);
-  const homeWinner =
-    finished && Number(homeScore) !== Number(awayScore) && Number(homeScore) > Number(awayScore);
-  const awayWinner =
-    finished && Number(homeScore) !== Number(awayScore) && Number(awayScore) > Number(homeScore);
-  const minute = live ? minuteOf(match.status) : 0;
-
-  return (
-    <Link
-      href={href ?? `/match/${match.id}`}
-      className={`tl-row press group relative grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-x-2.5 px-3 py-2.5 transition-colors hover:bg-hover sm:grid-cols-[64px_minmax(0,1fr)_18px_92px_18px_minmax(0,1fr)_14px] sm:gap-x-2.5 sm:px-4 ${
-        live ? "tl-row-live bg-mint-soft/70" : ""
-      } ${className}`}
-      aria-label={`${match.home.name} ${showScore ? `${homeScore}, ` : "vs "}${match.away.name}${
-        showScore ? ` ${awayScore}` : ""
-      }`}
-    >
-      <i className="tl-row-sweep" aria-hidden="true" />
-
-      <div className="col-start-1 row-span-2 flex flex-col items-start gap-0.5 sm:row-span-1">
-        {tone === "live" ? (
-          <span className="tl-k flex items-center gap-1.5 text-live">
-            <LiveDot />
-            {statusLabel(match.status)}
-          </span>
-        ) : tone === "scheduled" ? (
-          <span className="tl-k text-[color:var(--tl-amber)]">
-            <LocalTime value={match.status.utcTime} />
-          </span>
-        ) : (
-          <span
-            className={`tl-k ${
-              tone === "cancelled"
-                ? "text-violet line-through"
-                : finished
-                  ? "text-[color:var(--tl-teal)]"
-                  : "text-dim"
-            }`}
-          >
-            {statusLabel(match.status)}
-          </span>
-        )}
-        {tone === "scheduled" && match.status.reason?.short && (
-          <span className="text-[10.5px] text-dim">{match.status.reason.short}</span>
-        )}
-      </div>
-
-      <div className="col-start-2 row-start-1">
-        <TeamLine
-          side="home"
-          team={match.home}
-          redCards={match.status.numberOfHomeRedCards ?? 0}
-          winner={homeWinner}
-          loser={Boolean(awayWinner)}
-          live={live}
-        />
-      </div>
-
-      <i className="tl-lead col-start-3 row-start-1 hidden self-center sm:block" aria-hidden="true" />
-
-      <span
-        className={`tl-vs tl-num col-start-3 row-span-2 sm:col-start-4 sm:row-span-1 ${
-          live ? "tl-vs-live" : finished ? "tl-vs-ft" : ""
-        }`}
-      >
-        {showScore ? (
-          <>
-            <b
-              className={`tl-vs-v ${
-                live
-                  ? "text-live"
-                  : homeWinner
-                    ? "text-ink"
-                    : awayWinner
-                      ? "text-dim"
-                      : "text-ink"
-              }`}
-            >
-              {homeScore}
-            </b>
-            <i className="h-3.5 w-px not-italic bg-current opacity-35" aria-hidden="true" />
-            <b
-              className={`tl-vs-v ${
-                live
-                  ? "text-live"
-                  : awayWinner
-                    ? "text-ink"
-                    : homeWinner
-                      ? "text-dim"
-                      : "text-ink"
-              }`}
-            >
-              {awayScore}
-            </b>
-          </>
-        ) : (
-          <>
-            <i
-              className="tl-vs-live-dot h-1.5 w-1.5 shrink-0 bg-[color:var(--tl-amber)]"
-              aria-hidden="true"
-            />
-            <b className="tl-vs-v text-[13px] text-[color:var(--tl-amber)]">VS</b>
-          </>
-        )}
-        {minute > 0 && (
-          <span className="tl-row-min absolute inset-x-0 bottom-0 block" aria-hidden="true">
-            <span
-              className="bar-grow block h-full"
-              style={{ width: `${Math.min(100, (minute / 90) * 100)}%` }}
-            />
-          </span>
-        )}
-      </span>
-
-      <i className="tl-lead col-start-5 row-start-1 hidden self-center sm:block" aria-hidden="true" />
-
-      <div className="col-start-2 row-start-2 sm:col-start-6 sm:row-start-1">
-        <TeamLine
-          team={match.away}
-          redCards={match.status.numberOfAwayRedCards ?? 0}
-          winner={awayWinner}
-          loser={Boolean(homeWinner)}
-          live={live}
-        />
-      </div>
-
-      <ChevronRightIcon
-        size={13}
-        className="col-start-7 row-start-1 hidden text-dim opacity-0 transition-opacity group-hover:opacity-100 sm:block"
-      />
-    </Link>
-  );
-}
-
 export function LeagueMatchGroup({
-  leagueId,
-  primaryId,
-  name,
-  ccode,
-  matches,
-  showTableLink = true,
+  games,
+  pins,
+  byTime,
 }: {
-  leagueId: number;
-  primaryId?: number;
-  name: string;
-  ccode: string;
-  matches: MatchRowData[];
-  showTableLink?: boolean;
+  games: Game[];
+  pins: string[];
+  byTime: boolean;
 }) {
-  const href = `/league/${primaryId ?? leagueId}`;
+  const [closed, setClosed] = useState(false);
+  const { leagueId, competition } = games[0];
+  const region = COMPETITIONS.find((c) => c.id === leagueId)?.region;
   return (
-    <section className={`card overflow-hidden ${hueClass(leagueId)}`}>
-      <div className="tl-head tl-head-hue gap-3 py-2.5">
-        <Link href={href} className="group flex min-w-0 items-center gap-3">
-          <Image
-            src={leagueLogo(primaryId ?? leagueId)}
-            alt=""
-            width={24}
-            height={24}
-            className="h-6 w-6 shrink-0 object-contain"
-          />
-          <span className="min-w-0">
-            <span className="flex items-center gap-2">
-              <span className="truncate text-[13px] font-bold uppercase tracking-[0.04em] text-ink transition-colors group-hover:text-[var(--tl-hue-ink)]">
-                <Wave text={name} />
-              </span>
-              <span className="tl-tag tl-hue-chip hidden sm:inline">{ccode}</span>
-            </span>
-          </span>
-        </Link>
-        {showTableLink && (
-          <Link
-            href={href}
-            aria-label={`Open ${name}`}
-            className="tl-k ml-auto flex shrink-0 items-center gap-1 border border-transparent px-1.5 py-1 text-dim transition-colors hover:border-[var(--tl-hue)] hover:bg-[color:color-mix(in_srgb,var(--tl-hue)_12%,transparent)] hover:text-[var(--tl-hue-ink)]"
-          >
-            <span className="tl-num text-[13px]">{matches.length}</span>
-            <ChevronRightIcon size={11} />
+    <section className="fixture-group">
+      <header>
+        {byTime ? (
+          <b>By kick-off time</b>
+        ) : (
+          <Link href={"/league/" + leagueId} prefetch={false}>
+            <SafeImage
+              className="league-logo"
+              src={leagueLogo(leagueId)}
+              alt=""
+              label={competition}
+              width={24}
+              height={24}
+            />
+            <b>{competition}</b>
+            {region && <span>{region}</span>}
+            <ChevronRightIcon size={15} />
           </Link>
         )}
-      </div>
-      <div className="stagger divide-y divide-line">
-        {matches.map((match) => (
-          <MatchRow key={match.id} match={match} />
+        <button
+          aria-label={(closed ? "Expand " : "Collapse ") + competition}
+          aria-expanded={!closed}
+          onClick={() => setClosed(!closed)}
+        >
+          {games.length}
+          <ChevronDownIcon size={16} />
+        </button>
+      </header>
+      {!closed &&
+        games.map((g) => (
+          <MatchRow key={g.id} game={g} byTime={byTime} pinned={pins.includes(String(g.id))} />
         ))}
-      </div>
     </section>
   );
 }

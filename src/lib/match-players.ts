@@ -196,8 +196,20 @@ export function normalizeMatchPlayers(
   return rows.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 }
 
-export function youtubeId(url?: string) {
-  if (!url) return null;
-  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
-  return match?.[1] ?? null;
+export function youtubeId(value?: string) {
+  const text = value?.trim().replaceAll("&amp;", "&");
+  if (!text) return null;
+  const valid = /^[\w-]{11}$/;
+  if (valid.test(text)) return text;
+  try {
+    const url = new URL(text.startsWith("//") ? "https:"+text : text.includes("://") ? text : "https://"+text);
+    if (!["http:", "https:"].includes(url.protocol)) return null;
+    const host = url.hostname.replace(/^(www\.|m\.|music\.)/, "");
+    const [,type,id] = url.pathname.split("/");
+    if (host === "youtu.be") return valid.test(type) ? type : null;
+    if (host !== "youtube.com" && host !== "youtube-nocookie.com") return null;
+    const video = type === "watch" ? url.searchParams.get("v") :
+      ["embed", "shorts", "live", "v"].includes(type) ? id : null;
+    return video && valid.test(video) ? video : null;
+  } catch { return null; }
 }

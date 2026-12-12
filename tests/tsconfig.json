@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "strict": true,
+    "types": [],
+    "rootDir": "../src/lib",
+    "outDir": "../build/tests"
+  },
+  "files": ["../src/lib/matchday.ts", "../src/lib/match-players.ts"]
+}

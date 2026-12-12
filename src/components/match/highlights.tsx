@@ -1,75 +1,183 @@
 "use client";
 
-import { useState } from "react";
-import { Leds } from "../tl";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRightIcon } from "../icons";
+
+type Player = { destroy(): void };
+type Youtube = {
+  Player: new (
+    element: HTMLElement,
+    options: {
+      events: { onReady(): void; onError(event: { data: number }): void };
+    },
+  ) => Player;
+};
+type PlayerWindow = Window & { YT?: Youtube; onYouTubeIframeAPIReady?: () => void };
+let loading: Promise<Youtube> | undefined;
+
+function playerApi(): Promise<Youtube> {
+  const w = window as PlayerWindow;
+  if (w.YT?.Player) return Promise.resolve(w.YT);
+  if (loading) return loading;
+  loading = new Promise<Youtube>((resolve, reject) => {
+    const previous = w.onYouTubeIframeAPIReady;
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    const fail = () => {
+      clearTimeout(timeout);
+      w.onYouTubeIframeAPIReady = previous;
+      script.remove();
+      loading = undefined;
+      reject(new Error("YouTube unavailable"));
+    };
+    const timeout = window.setTimeout(fail, 12000);
+    w.onYouTubeIframeAPIReady = () => {
+      clearTimeout(timeout);
+      w.onYouTubeIframeAPIReady = previous;
+      if (w.YT?.Player) resolve(w.YT);
+      else fail();
+      previous?.();
+    };
+    script.onerror = fail;
+    document.head.appendChild(script);
+  });
+  return loading;
+}
+
+function Clip({
+  videoId,
+  title,
+  onError,
+}: {
+  videoId: string;
+  title: string;
+  onError: (code: number) => void;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = host.current!;
+    let disposed = false;
+    let player: Player | undefined;
+    const iframe = document.createElement("iframe");
+    const params = new URLSearchParams({
+      autoplay: "1",
+      playsinline: "1",
+      rel: "0",
+      enablejsapi: "1",
+      origin: location.origin,
+    });
+    iframe.title = title;
+    iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen; web-share";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.src = "https://www.youtube-nocookie.com/embed/" + videoId + "?" + params;
+    node.appendChild(iframe);
+    const timer = window.setTimeout(() => onError(-1), 18000);
+    playerApi()
+      .then((api) => {
+        if (disposed) return;
+        player = new api.Player(iframe, {
+          events: {
+            onReady() {
+              clearTimeout(timer);
+            },
+            onError(event) {
+              if (!disposed) onError(event.data);
+            },
+          },
+        });
+      })
+      .catch(() => {
+        if (!disposed) onError(-1);
+      });
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      player?.destroy();
+      node.replaceChildren();
+    };
+  }, [videoId, title, onError]);
+  return <div ref={host} />;
+}
 
 export function HighlightsPlayer({
   videoId,
   title,
   thumbnail,
-  source,
   url,
+  search,
 }: {
-  videoId: string;
+  videoId: string | null;
   title: string;
   thumbnail?: string;
-  source?: string;
-  url: string;
+  url?: string;
+  search: string;
 }) {
   const [playing, setPlaying] = useState(false);
-  const poster = thumbnail ?? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-  const host = source?.replace(/^www\./, "") ?? "youtube.com";
-
+  const [error, setError] = useState(0);
+  const [failedImage, setFailedImage] = useState(false);
+  const direct = videoId
+    ? "https://www.youtube.com/watch?v=" + videoId
+    : url && /^https:\/\//i.test(url)
+      ? url
+      : undefined;
+  const find =
+    "https://www.youtube.com/results?search_query=" +
+    encodeURIComponent(search + " official highlights");
+  const missing = error === 100 || error === 2;
   return (
-    <section className="card overflow-hidden" aria-label="Match highlights">
-      <header className="tl-panel-h mx-3 mt-3 mb-0">
-        <span className="tl-k">
-          <Leds n={3} /> Highlights
-        </span>
-        <span className="tl-k tl-k-dim">{playing ? "streaming" : "still · press to play"}</span>
-      </header>
-
-      <div className="video-frame tl-frame mx-3 my-3">
-        {playing ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-            title={title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setPlaying(true)}
-            className="group absolute inset-0 h-full w-full cursor-pointer"
-            aria-label={`Play highlights: ${title}`}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={poster}
-              alt=""
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-            />
-            <span className="play-button absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-accent text-on-accent sm:h-16 sm:w-16">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
-                <path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z" />
-              </svg>
-            </span>
-          </button>
+    <section id="highlights" className="card highlights" aria-label="Match highlights">
+      <header>
+        <h2>Match highlights</h2>
+        {direct && !missing && (
+          <a href={direct} target="_blank" rel="noopener">
+            {videoId ? "Watch on YouTube" : "Open video"}
+            <ArrowUpRightIcon size={16} />
+          </a>
         )}
-      </div>
-
-      <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-2.5">
-        <span className="min-w-0">
-          <span className="tl-k tl-k-dim">{host}</span>
-          <span className="mt-0.5 block truncate text-[12px] font-semibold text-ink">{title}</span>
-        </span>
-        <a href={url} target="_blank" rel="noreferrer" className="tl-btn tl-btn-sm shrink-0">
-          Open on YouTube ↗
+      </header>
+      {videoId && !error && (
+        <div className="video-frame">
+          {playing ? (
+            <Clip videoId={videoId} title={title} onError={setError} />
+          ) : (
+            <button
+              type="button"
+              className="poster"
+              onClick={() => setPlaying(true)}
+              aria-label={"Play highlights: " + title}
+            >
+              {!failedImage && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={thumbnail || "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg"}
+                  alt=""
+                  loading="lazy"
+                  onError={() => setFailedImage(true)}
+                />
+              )}
+              <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
+                <circle cx="30" cy="30" r="29" fill="white" />
+                <path fill="#12141a" d="M24 18v24l19-12Z" />
+              </svg>
+            </button>
+          )}
+        </div>
+      )}
+      {!!error && (
+        <p role="status">
+          {missing
+            ? "This video is no longer available."
+            : error === 101 || error === 150
+              ? "The publisher only allows playback on YouTube."
+              : "The player couldn’t load. Try opening this match on YouTube."}
+        </p>
+      )}
+      {(!videoId || !!error) && (
+        <a href={find} target="_blank" rel="noopener">
+          Find highlights on YouTube <ArrowUpRightIcon size={16} />
         </a>
-      </div>
+      )}
     </section>
   );
 }

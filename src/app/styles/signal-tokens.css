@@ -17,8 +17,6 @@
   --tl-alert: #e2462b;
 
   --tl-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --tl-rail: 272px;
-  --tl-rail-sm: 68px;
 
   --tl-panel: color-mix(in srgb, var(--color-card) 78%, transparent);
   --tl-panel-2: color-mix(in srgb, var(--color-card-2) 70%, transparent);

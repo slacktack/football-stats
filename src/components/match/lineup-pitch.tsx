@@ -134,8 +134,8 @@ export function LineupPitch({
           </svg>
         </div>
         {players.map((player) => {
-          const along = 0.03 + player.x * 0.46;
-          const across = player.y;
+          const along = 0.065 + player.x * 0.405;
+          const across = Math.max(0.092, Math.min(0.908, player.y));
           const isHome = player.side === "home";
           const color = isHome ? homeColor : awayColor;
           const font = isHome ? homeFont : awayFont;

@@ -14,12 +14,12 @@ function subscribe(callback: () => void) {
 }
 
 function getThemeSnapshot(): Theme {
-  if (typeof document === "undefined") return "light";
+  if (typeof document === "undefined") return "dark";
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 function getServerSnapshot(): Theme {
-  return "light";
+  return "dark";
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
@@ -28,31 +28,21 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   function setMode(mode: Theme) {
     document.documentElement.setAttribute("data-theme", mode);
     document.documentElement.style.setProperty("color-scheme", mode);
-    localStorage.setItem(STORAGE_KEY, mode);
+    try {
+      localStorage.setItem(STORAGE_KEY, mode);
+    } catch {}
     window.dispatchEvent(new Event(THEME_EVENT));
   }
 
+  const label = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
   return (
-    <div className={`tl-switch ${className}`} data-on={theme === "dark"}>
-      <span className="tl-switch-knob" aria-hidden="true" />
-      <button
-        type="button"
-        aria-pressed={theme === "light"}
-        onClick={() => setMode("light")}
-        title="Paper console"
-      >
-        <SunIcon size={12} />
-        <span className="tl-switch-t">Paper</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={theme === "dark"}
-        onClick={() => setMode("dark")}
-        title="Night console"
-      >
-        <MoonIcon size={12} />
-        <span className="tl-switch-t">Night</span>
-      </button>
-    </div>
+    <button
+      className={`icon-btn ${className}`}
+      title={label}
+      aria-label={label}
+      onClick={() => setMode(theme === "dark" ? "light" : "dark")}
+    >
+      {theme === "dark" ? <SunIcon size={20} /> : <MoonIcon size={20} />}
+    </button>
   );
 }

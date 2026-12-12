@@ -1,125 +1,204 @@
-/* Signal refresh: gradient accents, plain panel heads, underline tabs, paper scorebug.
-   Unlayered so it wins over the layered primitives and utilities. */
-:root {
-  --sig-grad: linear-gradient(90deg, #2bd94a, #26b69a 60%, #9be15d);
-  --sig-dots: radial-gradient(rgba(17, 17, 17, 0.09) 1px, transparent 1.2px);
+/* Shared details, match centre and player views. */
+html {
+  scroll-padding-top: calc(var(--bar) + 12px);
 }
-[data-theme="dark"] {
-  --sig-dots: radial-gradient(rgba(233, 229, 225, 0.12) 1px, transparent 1.2px);
+html[data-theme] {
+  --tl-panel: var(--color-card);
+  --tl-panel-2: var(--color-card-2);
+  --tl-panel-solid: var(--color-card);
+  --tl-panel-2-solid: var(--color-card-2);
+  --tl-hair: var(--color-line-strong);
+  --tl-led: #abfa62;
+  --tl-mint: var(--active-bg);
+  --tl-mint-ink: var(--color-accent);
 }
-
-.tl-sig { background: var(--sig-grad); }
-
-/* Hero band: signal dot grid; paper theme drops the black plate. */
-.tl-band {
-  background: var(--sig-dots) 0 0 / 14px 14px, #111111;
+html :is(.card, .tl-panel, .tl-term-out, .kit-hero, .matchhero, .skeleton) {
+  border-radius: 16px;
+  border-color: var(--color-line);
 }
-[data-theme="dark"] .tl-band {
-  background: var(--sig-dots) 0 0 / 14px 14px, linear-gradient(180deg, #101612, #090c0a);
+.card::before,
+.card::after,
+.tl-br,
+.tl-panel-h::before,
+.tl-head::before,
+.tl-panel-h::after,
+.tl-tab-i,
+.tl-tab-c {
+  display: none;
 }
-:root:not([data-theme="dark"]) .tl-band {
-  background: var(--sig-dots) 0 0 / 14px 14px, #efebe7;
-  color: #111111;
-  border-bottom-color: #111111;
-  box-shadow: inset 0 4px 0 0 #2bd94a;
-  --color-ink: #111111;
-  --color-muted: rgba(17, 17, 17, 0.62);
-  --color-dim: rgba(17, 17, 17, 0.42);
-  --color-line: rgba(17, 17, 17, 0.16);
-  --color-line-strong: rgba(17, 17, 17, 0.32);
-  --tl-hair: rgba(17, 17, 17, 0.32);
-  --tl-hair-soft: rgba(17, 17, 17, 0.16);
-  --tl-hair-strong: rgba(17, 17, 17, 0.42);
-}
-
-/* Active chip and live score box carry the gradient. */
-.tl-chip-inv,
-a.tl-chip-inv:hover {
-  background: var(--sig-grad);
-  border-color: transparent;
-  color: #0b0b0b;
-}
-.tl-vs.tl-vs-live {
-  background: var(--sig-grad);
-  border: 1px solid transparent;
-  color: #0b0b0b;
-  box-shadow: none;
-}
-.tl-vs.tl-vs-live .tl-vs-v { color: #0b0b0b; }
-.tl-vs::after { display: none; }
-
-/* Panel heads: plain row, hairline under, 7px gradient square. */
 .tl-panel-h,
 .tl-head,
 .tl-head-hue {
   align-items: center;
   background: transparent;
-  border-bottom: 1px solid var(--color-line);
+  border-color: var(--color-line);
+  padding-block: 14px;
 }
-.tl-panel-h::before,
-.tl-head::before {
-  position: static;
-  flex: none;
-  width: 7px;
-  height: 7px;
-  background: var(--sig-grad);
+.tl-k,
+.tl-head,
+.tl-btn,
+.tl-chip,
+.tl-tag,
+.tl-kpi-src {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
 }
-.tl-head-hue::before { width: 7px; background: var(--tl-hue); }
-.tl-panel-h::after { display: none; }
-.tl-head .tl-k-dim { color: var(--color-dim); }
-.tl-br { display: none; }
-
-/* Section tabs: number + label, 3px gradient underline when active. */
+.tl-panel-h > .tl-k:first-child,
+.tl-head .tl-k,
+.tl-head .tl-k > span {
+  font-size: 14px;
+  font-weight: 650;
+}
+.tl-btn,
+.tl-chip,
+.tl-tag {
+  border-radius: 9px;
+  font-weight: 600;
+}
+.tl-chip-inv,
+.tl-chip-inv:hover {
+  background: var(--color-accent);
+  border-color: transparent;
+  color: var(--color-on-accent);
+}
 .tl-tab,
 .tl-tab:hover {
   border: 0;
-  border-bottom: 1px solid var(--color-line);
+  border-radius: 9px;
+  padding: 11px 15px;
+  color: var(--color-muted);
   background: transparent;
-  padding: 12px 10px 11px;
-  overflow: visible;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
 }
-.tl-tab-i { display: none; }
-.tl-tab-c { order: -1; opacity: 0.55; }
+.tl-tab:hover {
+  background: var(--color-hover);
+}
 .tl-tab-on,
 .tl-tab-on:hover {
+  background: var(--active-bg);
+  color: var(--color-accent);
+}
+html .crest-chip,
+html .matchhero-crest {
+  border-radius: 50%;
   background: transparent;
-  color: var(--color-ink);
-  background: var(--sig-grad) bottom / 100% 3px no-repeat;
+  border: 0;
+  box-shadow: none;
 }
-.tl-tab-on .tl-tab-c { color: #2bd94a; opacity: 1; }
-
-/* Scorebug: paper card + dot grid in the paper theme, no scanlines. */
-:root:not([data-theme="dark"]) .matchhero {
-  background: var(--sig-dots) 0 0 / 14px 14px, #efebe7;
-  color: #111111;
-  border-color: #111111;
-  box-shadow: inset 0 4px 0 0 #2bd94a;
+html .rating-chip {
+  border-radius: 6px;
 }
-:root:not([data-theme="dark"]) .matchhero::after { display: none; }
-:root:not([data-theme="dark"]) .matchhero-photo { opacity: 0.08; }
-:root:not([data-theme="dark"]) .matchhero-meta { color: rgba(17, 17, 17, 0.62); }
-:root:not([data-theme="dark"]) .matchhero .logo-watermark { filter: none; }
-:root:not([data-theme="dark"]) .matchhero-crest { border-color: rgba(17, 17, 17, 0.2); }
-:root:not([data-theme="dark"]) .matchhero-score {
-  color: #12a144;
+.tl-led {
+  border-radius: 50%;
+  box-shadow: none;
+  background: var(--color-accent);
+  animation: none;
+}
+html .matchhero {
+  background: linear-gradient(130deg, #142d44, #131925 50%, #292141);
+  color: white;
+}
+html .matchhero::after {
+  background: linear-gradient(#0a0c1855, #0b0d19ba);
+}
+.matchhero .tl-k {
+  color: inherit;
+}
+html .matchhero-score {
+  color: white;
   text-shadow: none;
+  letter-spacing: -0.04em;
 }
-
-/* Rail follows the theme: bright paper with a green wash by day, console black by night. */
-:root { --rail-bg: #f4f1ec; --rail-ink: #111111; }
-[data-theme="dark"] { --rail-bg: #111111; --rail-ink: #e9e5e1; }
-:root:not([data-theme="dark"]) .tl-rail,
-:root:not([data-theme="dark"]) .tl-mbar {
-  background:
-    radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1.2px) 0 0 / 14px 14px,
-    radial-gradient(120% 60% at 0% 0%, rgba(43, 217, 74, 0.22), transparent 60%),
-    radial-gradient(90% 50% at 100% 100%, rgba(38, 182, 154, 0.18), transparent 60%),
-    var(--rail-bg);
+html .matchhero-meta {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
 }
-:root:not([data-theme="dark"]) .tl-nav a[aria-current="page"] {
-  background: linear-gradient(90deg, #2bd94a, #26b69a 60%, #9be15d);
-  color: #0b0b0b;
-  box-shadow: 0 6px 18px -8px rgba(18, 161, 68, 0.6);
+.matchhero-board a .tl-k {
+  font-size: clamp(13px, 1.6vw, 19px);
+  font-weight: 650;
 }
-:root:not([data-theme="dark"]) .tl-nav a:hover { background: rgba(43, 217, 74, 0.12); }
-:root:not([data-theme="dark"]) .tl-rail-match:hover { background: rgba(43, 217, 74, 0.1); }
+.matchhero-crest img {
+  width: 90%;
+  height: 90%;
+}
+.pitch-surface {
+  --tl-pitch: #ffffff0b;
+  --tl-pitch-field: #136046;
+  --tl-hair: #ffffff7a;
+  --tl-pitch-vignette: #001a1866;
+  border-radius: 12px;
+}
+.lineup-marker > span:first-child > span:first-child {
+  border-radius: 50%;
+  background: #e4ebee;
+}
+.lineup-marker > span:first-child > span:nth-child(2) {
+  border-radius: 50%;
+}
+.lineup-marker > span:last-child {
+  background: #071e1cca;
+  color: white;
+  border-radius: 5px;
+  padding: 2px 6px;
+  line-height: 1.25;
+}
+.highlights {
+  padding: 16px;
+}
+.highlights header,
+.highlights a {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.highlights header {
+  justify-content: space-between;
+}
+.highlights h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.highlights a {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.highlights :is(.video-frame, p),
+.highlights > a {
+  margin-top: 12px;
+}
+.highlights .video-frame {
+  border-radius: 12px;
+  background: #111827;
+}
+.poster,
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.poster {
+  display: grid;
+  place-items: center;
+}
+.poster svg {
+  position: relative;
+  filter: drop-shadow(0 4px 16px #0007);
+}
+@media (max-width: 639px) {
+  .lineup-marker > span:last-child {
+    max-width: 64px;
+    font-size: 10px;
+  }
+  .tl-tab,
+  .tl-tab:hover {
+    padding: 10px;
+    font-size: 13px;
+  }
+}

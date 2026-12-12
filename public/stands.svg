@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" preserveAspectRatio="none" fill="none">
+  <defs>
+    <pattern id="crowd" width="41" height="13" patternUnits="userSpaceOnUse">
+      <path d="M2 1h2m2 0h1m7 4h2m11 3h1m-8-6h2m17 3h1M6 8h2m-6 3h1m33-1h1M11 4h1m2 7h2m7-1h2m4-9h3m0 4h2M16 8h1" stroke="white" opacity=".42"/>
+      <path d="M3 6h1m8 3h1m14-6h1m-5 4h2m11-5h1M29 11h1" stroke="white" opacity=".8" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="lamps" width="6" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4.7" height="3" rx="1" fill="white"/>
+    </pattern>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".54"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".28" stop-color="#fff" stop-opacity=".58"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <g id="stand">
+      <path fill="#000" opacity=".38" d="M0 81Q93 139 241 141V200H0Z"/>
+      <path fill="url(#crowd)" d="M0 87Q93 145 241 147V194H0Z"/>
+      <path d="M0 79Q91 136 241 139M0 112Q110 155 241 157M0 153Q110 175 241 175" stroke="#fff" opacity=".32"/>
+      <path d="M0 106Q110 150 241 152M0 146Q110 169 241 169" stroke="#000" opacity=".5" stroke-width="5"/>
+      <path d="M0 68Q100 130 241 135" stroke="#fff" opacity=".22"/>
+      <path d="M0 70 11 85 18 79 28 96 37 89 50 106 61 100 70 113 80 108 90 120 100 115 110 126 120 120 130 129 140 124" stroke="white" opacity=".25"/>
+      <g transform="translate(-21 47) rotate(27)">
+        <rect width="87" height="13" fill="url(#lamps)"/>
+        <ellipse cx="38" cy="7" rx="85" ry="20" fill="url(#glow)"/>
+        <ellipse cx="60" cy="7" rx="16" ry="18" fill="url(#glow)"/>
+      </g>
+      <path d="M0 64 53 89 215 180H0Z" fill="url(#light)" opacity=".29"/>
+      <path d="M8 68 23 74 160 171 94 165Z" fill="url(#light)" opacity=".25"/>
+    </g>
+  </defs>
+  <use href="#stand"/><use href="#stand" transform="translate(480) scale(-1 1)"/>
+  <path d="M0 191Q240 182 480 191V200H0Z" fill="white" opacity=".1"/>
+</svg>

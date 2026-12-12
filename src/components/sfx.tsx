@@ -121,11 +121,13 @@ export function SfxToggle({ className = "" }: { className?: string }) {
       onClick={flip}
       aria-pressed={on}
       suppressHydrationWarning
-      title={on ? "Mute console feedback" : "Enable console feedback"}
-      className={`tl-btn tl-btn-sm ${on ? "tl-btn-inv" : ""} ${className}`}
+      title={on ? "Mute sound effects" : "Enable sound effects"}
+      className={`icon-btn ${className}`}
     >
-      <i className="tl-led steady" style={{ opacity: on ? 1 : 0.25 }} aria-hidden="true" />
-      SFX
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-5v16l-5-5H3z"/>
+        <path d={on ? "M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14" : "m16 10 5 5m0-5-5 5"}/>
+      </svg>
     </button>
   );
 }
