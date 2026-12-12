@@ -39,7 +39,10 @@ export function TabBar({
   }, []);
 
   const scroll = (direction: -1 | 1) => {
-    navRef.current?.scrollBy({ left: direction * 160, behavior: "smooth" });
+    navRef.current?.scrollBy({
+      left: direction * 160,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
   };
 
   return (
@@ -67,7 +70,7 @@ export function TabBar({
             >
               <i className="tl-tab-i" aria-hidden="true" />
               {tab.label}
-              <b className="tl-tab-c">{pad(index)}</b>
+              <b className="tl-tab-c" aria-hidden="true">{pad(index)}</b>
             </Link>
           );
         })}

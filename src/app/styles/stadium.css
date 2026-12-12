@@ -1,0 +1,261 @@
+/* Touchline lights. Keep the large surfaces static. */
+.masthead::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent) 9%,
+    var(--tl-teal) 42%,
+    transparent 85%
+  );
+  opacity: 0.8;
+}
+html[data-theme="dark"] .masthead .wordmark {
+  filter: drop-shadow(0 0 8px #30f5774d);
+}
+.dot-logo {
+  position: relative;
+  overflow: hidden;
+}
+.dot-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 30%, #fff 50%, transparent 70%);
+  transform: translateX(-100%);
+}
+.masthead .global-search > svg,
+.filter-search:focus-within > svg {
+  color: var(--color-accent);
+}
+.global-search:hover,
+.filter-search:focus-within,
+.finder[open]:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent) 65%, var(--color-line));
+}
+.rail-links a[aria-current]::after,
+.standings .section-title::after,
+.featured .section-title h2::after {
+  content: "";
+  display: inline-block;
+  height: 11px;
+  width: 29px;
+  margin-left: auto;
+  transform: skewX(-22deg);
+  background: repeating-linear-gradient(90deg, var(--color-accent) 0 3px, transparent 3px 6px);
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+.featured .section-title h2::after {
+  margin-left: 14px;
+  vertical-align: 1px;
+}
+html[data-rail="compact"] .rail-links a::after {
+  display: none;
+}
+.side-nav .rail-links a {
+  font: 600 13px var(--font-face-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+html[data-theme="dark"] .tl-stage {
+  background: radial-gradient(ellipse at 24% 0, #17f8800c, transparent 70%) top / 100% 460px no-repeat;
+}
+html[data-theme="dark"] .side-nav {
+  background-image: radial-gradient(#70efaa0e 0.7px, transparent 1px);
+  background-size: 7px 7px;
+}
+html[data-theme="dark"] :is(.fixture[data-live="true"] .row-status, .fixture[data-live="true"] strong, .tl-tab-on, .live-link) {
+  text-shadow: 0 0 12px #36fa7130;
+}
+.fixture strong,
+.row-status,
+.positions.heading {
+  font-family: var(--font-face-mono);
+}
+
+/* The SVG lamps scale with the surrounding score. Keep plain text in the
+   accessibility tree and use it as the visible score in forced colours. */
+.matrix-score,
+.matrix-face,
+.matrix-face > span {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: top;
+}
+.matrix-score {
+  color: #edfff2;
+  line-height: 1;
+}
+[data-live="true"] .matrix-score,
+.matchhero .matrix-score {
+  color: #61ff92;
+  filter: drop-shadow(0 0 0.14em #2cf96180);
+}
+.matrix-score[data-wide="true"] {
+  font-size: 0.66em;
+}
+.matrix-face {
+  gap: 0.19em;
+}
+.matrix-face > span {
+  gap: 0.1em;
+}
+.matrix-face svg {
+  width: 0.7em;
+  height: 1em;
+  stroke-width: 0.82;
+}
+.matrix-face::before {
+  content: "";
+  order: 1;
+  width: 0.34em;
+  height: 0.11em;
+  background: currentColor;
+  border-radius: 1px;
+  opacity: 0.65;
+}
+.matrix-face > span:last-child {
+  order: 2;
+}
+.featured-result strong,
+.matchhero-score {
+  display: flex;
+  align-items: center;
+  min-height: 1em;
+}
+.matchhero .tl-led {
+  background: var(--tl-led);
+  color: var(--tl-led);
+}
+.matchhero-inner > div:first-child > a {
+  font: 600 12px var(--font-face-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.matchhero-meta svg {
+  color: #84f8b0;
+}
+.matchhero .matchhero-crest img {
+  filter: drop-shadow(0 3px 6px #00190e99);
+}
+.floodlights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.floodlights::after {
+  content: "";
+  position: absolute;
+  inset: auto 10% 0;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, #98ffbb8a 0 1px, transparent 1px 7px);
+  mask-image: linear-gradient(90deg, transparent, black, transparent);
+}
+.glint {
+  position: absolute;
+  width: 22px;
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: 0.64;
+  background: radial-gradient(closest-side, white, #bfffe2);
+  clip-path: polygon(50% 0, 57% 40%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 40%);
+}
+.wordmark .glint {
+  width: 15px;
+  right: -7px;
+  top: 5px;
+  background: var(--color-accent);
+}
+.floodlights .glint {
+  top: 39%;
+  left: 6%;
+  translate: -50% -50%;
+}
+.floodlights .glint + .glint {
+  left: 94%;
+}
+.matchhero .glint {
+  width: clamp(22px, 3vw, 42px);
+}
+
+@keyframes crest-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  18%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes twinkle {
+  0%,
+  14%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.32) rotate(-20deg);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(1.18) rotate(10deg);
+  }
+}
+@keyframes score-light {
+  from {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .masthead .dot-logo::after {
+    animation: crest-shine 8s ease-in-out infinite;
+  }
+  .wordmark .glint {
+    animation: twinkle 8s 0.72s infinite;
+  }
+  .matchhero .glint,
+  .featured-card:nth-child(-n + 3) .glint {
+    animation: twinkle 8s var(--delay, 0s) ease-in-out infinite;
+  }
+  .featured-card:nth-child(2) {
+    --delay: -2.7s;
+  }
+  .featured-card:nth-child(3) {
+    --delay: -5.4s;
+  }
+  .floodlights .glint + .glint {
+    animation-delay: calc(var(--delay, 0s) + 4s);
+  }
+  .matrix-face {
+    animation: score-light 480ms ease-out;
+  }
+  .tl-tab-on .tl-tab-i {
+    animation: shimmer 600ms ease-out;
+  }
+  .favorite[aria-pressed="true"] svg {
+    animation: score-light 300ms ease-out;
+  }
+}
+@media (forced-colors: active) {
+  .matrix-face,
+  .glint,
+  .dot-logo {
+    display: none;
+  }
+  :is(.matrix-score, .wordmark) .sr-only {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    clip: auto;
+  }
+}

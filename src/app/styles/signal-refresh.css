@@ -8,29 +8,35 @@ html[data-theme] {
   --tl-panel-solid: var(--color-card);
   --tl-panel-2-solid: var(--color-card-2);
   --tl-hair: var(--color-line-strong);
-  --tl-led: #abfa62;
+  --tl-led: #40f77d;
   --tl-mint: var(--active-bg);
   --tl-mint-ink: var(--color-accent);
 }
 html :is(.card, .tl-panel, .tl-term-out, .kit-hero, .matchhero, .skeleton) {
-  border-radius: 16px;
+  border-radius: 11px;
   border-color: var(--color-line);
 }
 .card::before,
 .card::after,
-.tl-br,
-.tl-panel-h::before,
-.tl-head::before,
-.tl-panel-h::after,
-.tl-tab-i,
-.tl-tab-c {
+.tl-br {
   display: none;
+}
+.tl-panel-h::before,
+.tl-head::before {
+  top: 30%;
+  bottom: 30%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--active-bg);
+}
+.tl-panel-h::after {
+  height: 4px;
+  opacity: 0.65;
 }
 .tl-panel-h,
 .tl-head,
 .tl-head-hue {
   align-items: center;
-  background: transparent;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 70%);
   border-color: var(--color-line);
   padding-block: 14px;
 }
@@ -65,11 +71,14 @@ html :is(.card, .tl-panel, .tl-term-out, .kit-hero, .matchhero, .skeleton) {
 .tl-tab,
 .tl-tab:hover {
   border: 0;
-  border-radius: 9px;
-  padding: 11px 15px;
+  border-radius: 6px 6px 0 0;
+  font-family: var(--font-face-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 13px 14px;
   color: var(--color-muted);
   background: transparent;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   box-shadow: none;
 }
@@ -78,8 +87,17 @@ html :is(.card, .tl-panel, .tl-term-out, .kit-hero, .matchhero, .skeleton) {
 }
 .tl-tab-on,
 .tl-tab-on:hover {
-  background: var(--active-bg);
+  background: linear-gradient(transparent, var(--active-bg));
   color: var(--color-accent);
+  box-shadow: inset 0 -3px var(--color-accent);
+}
+.tl-tab-c {
+  order: -1;
+  font-family: var(--font-face-mono);
+  opacity: 0.68;
+}
+.tl-tab-on .tl-tab-c {
+  color: inherit;
 }
 html .crest-chip,
 html .matchhero-crest {
@@ -93,23 +111,30 @@ html .rating-chip {
 }
 .tl-led {
   border-radius: 50%;
-  box-shadow: none;
+  box-shadow: 0 0 9px currentColor;
   background: var(--color-accent);
   animation: none;
 }
 html .matchhero {
-  background: linear-gradient(130deg, #142d44, #131925 50%, #292141);
+  background: radial-gradient(ellipse at 50% 110%, #0b6440, transparent 62%), #061a11;
+  border-color: #2d6547;
   color: white;
 }
 html .matchhero::after {
-  background: linear-gradient(#0a0c1855, #0b0d19ba);
+  background:
+    linear-gradient(#03110bea, #03140bad 28%, #04160f22 37%, #03120ccb 77%, #04130df0),
+    radial-gradient(ellipse 45% 70% at center, #03130ae6, transparent),
+    radial-gradient(#86ffaa20 0.7px, transparent 1px) 0 0 / 6px 6px,
+    url(/stands.svg) center / 100% 100%,
+    radial-gradient(ellipse 32% 56% at 0% 38%, #22b972, transparent),
+    radial-gradient(ellipse 32% 56% at 100% 38%, #0ca577, transparent);
 }
 .matchhero .tl-k {
   color: inherit;
 }
 html .matchhero-score {
-  color: white;
-  text-shadow: none;
+  font-family: var(--font-face-mono);
+  color: var(--tl-led);
   letter-spacing: -0.04em;
 }
 html .matchhero-meta {
@@ -198,7 +223,10 @@ html .matchhero-meta {
   }
   .tl-tab,
   .tl-tab:hover {
-    padding: 10px;
-    font-size: 13px;
+    padding: 12px 10px;
+    font-size: 11px;
+  }
+  .tl-tab-c {
+    display: none;
   }
 }

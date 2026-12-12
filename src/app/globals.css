@@ -5,6 +5,7 @@
 @import "./styles/signal-shell.css";
 @import "./styles/matchday.css";
 @import "./styles/signal-refresh.css";
+@import "./styles/stadium.css";
 
 @theme inline {
   --font-sans: var(--ui-font);
@@ -25,23 +26,23 @@
   --radius-4xl: 0;
   --radius: 0;
 
-  --color-base: #f3f5f7;
-  --color-canvas: #f3f5f7;
-  --color-raise: #e8edf0;
+  --color-base: #f2f7f4;
+  --color-canvas: #f2f7f4;
+  --color-raise: #e6f1e9;
   --color-card: #fff;
-  --color-card-2: #eff2f5;
-  --color-line: #dfe3e8;
+  --color-card-2: #ecf4ef;
+  --color-line: #d8e5de;
   --color-line-strong: rgba(17, 17, 17, 0.32);
   --color-ink: #13161b;
   --color-muted: #4b5561;
   --color-dim: #626d79;
-  --color-accent: #137647;
-  --color-accent-strong: #abfa62;
-  --color-accent-ink: #0b7a60;
+  --color-accent: #087840;
+  --color-accent-strong: #40f77d;
+  --color-accent-ink: #087840;
   --color-mint: #26b69a;
   --color-mint-soft: #c9f3d2;
   --color-sky: #e0a526;
-  --color-live: #137647;
+  --color-live: #087840;
   --color-violet: #e2462b;
   --color-on-accent: #fff;
   --color-hover: rgba(17, 17, 17, 0.05);
@@ -51,26 +52,26 @@
 /* Night console: phosphor on a near-black field. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-base: #101215;
-  --color-canvas: #101215;
-  --color-raise: #16191e;
-  --color-card: #191c21;
-  --color-card-2: #22262c;
-  --color-line: #2a2e34;
+  --color-base: #080d0b;
+  --color-canvas: #080d0b;
+  --color-raise: #0c1310;
+  --color-card: #101915;
+  --color-card-2: #17241e;
+  --color-line: #25352d;
   --color-line-strong: rgba(233, 229, 225, 0.3);
-  --color-ink: #f5f6f8;
-  --color-muted: #bec4ce;
-  --color-dim: #969fab;
-  --color-accent: #abfa62;
+  --color-ink: #f3f9f6;
+  --color-muted: #b9c9c0;
+  --color-dim: #93a69c;
+  --color-accent: #40f77d;
   --color-accent-strong: #7dffa0;
-  --color-accent-ink: #abfa62;
+  --color-accent-ink: #40f77d;
   --color-mint: #26b69a;
   --color-mint-soft: #123024;
   --color-sky: #e0a526;
-  --color-live: #abfa62;
+  --color-live: #40f77d;
   --color-violet: #e2462b;
   --color-on-accent: #06140b;
-  --color-hover: rgba(233, 229, 225, 0.06);
+  --color-hover: rgba(112, 254, 174, 0.065);
 }
 
 :root {
@@ -579,13 +580,13 @@ a:hover > .crest-chip,
 }
 
 .rating-chip[data-tier="elite"] { --r-bg: #26b69a; --r-fg: #04120f; }
-.rating-chip[data-tier="great"] { --r-bg: #abfa62; --r-fg: #06140b; }
+.rating-chip[data-tier="great"] { --r-bg: #40f77d; --r-fg: #06140b; }
 .rating-chip[data-tier="good"] { --r-bg: #a8d64a; --r-fg: #121a04; }
 .rating-chip[data-tier="average"] { --r-bg: #e0a526; --r-fg: #1a1305; }
 .rating-chip[data-tier="poor"] { --r-bg: #e2462b; --r-fg: #fff; }
 
 .rating-bar[data-tier="elite"] { background: #26b69a; }
-.rating-bar[data-tier="great"] { background: #abfa62; }
+.rating-bar[data-tier="great"] { background: #40f77d; }
 .rating-bar[data-tier="good"] { background: #a8d64a; }
 .rating-bar[data-tier="average"] { background: #e0a526; }
 .rating-bar[data-tier="poor"] { background: #e2462b; }

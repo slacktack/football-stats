@@ -6,6 +6,8 @@ import { isLive, scorePair, statusLabel } from "@/lib/format";
 import { leagueLogo, teamCrest } from "@/lib/assets";
 import type { Game } from "@/lib/matchday";
 import type { TeamRef } from "@/lib/types";
+import { ScoreDisplay } from "./score-display";
+import { Floodlights } from "./floodlights";
 import { SafeImage } from "./safe-image";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 import { LocalTime } from "./local-time";
@@ -24,7 +26,8 @@ function FeaturedCard({ game: g, pinned }: { game: Game; pinned: boolean }) {
   const live = isLive(g.status);
   const played = g.status.started || g.status.finished;
   return (
-    <article className="featured-card">
+    <article className="featured-card" data-live={live}>
+      <Floodlights />
       <Link href={"/match/" + g.id} prefetch={false}>
         <span className="featured-league">
           <SafeImage
@@ -44,7 +47,7 @@ function FeaturedCard({ game: g, pinned }: { game: Game; pinned: boolean }) {
               {g.status.cancelled ? (
                 "–"
               ) : played ? (
-                scorePair(g).join(" – ")
+                <ScoreDisplay score={scorePair(g)} />
               ) : (
                 <LocalTime value={g.status.utcTime} />
               )}

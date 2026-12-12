@@ -4,6 +4,8 @@ import { leagueLogo, teamCrest } from "@/lib/assets";
 import { CalendarIcon, FlagIcon, GoalIcon, MapPinIcon, UsersIcon } from "../icons";
 import { LiveRefresher } from "../live-refresher";
 import { LocalTime } from "../local-time";
+import { ScoreDisplay } from "../score-display";
+import { Floodlights } from "../floodlights";
 import { Led } from "../tl";
 
 type Team = { id: number | string; name: string };
@@ -51,11 +53,12 @@ export function ScoreBug({
   attendance?: number;
 }) {
   return (
-    <section className="matchhero" aria-label={`${home.name} vs ${away.name}`}>
+    <section className="matchhero" data-live={live} aria-label={`${home.name} vs ${away.name}`}>
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photo} alt="" className="matchhero-photo" aria-hidden="true" />
       )}
+      <Floodlights />
       <div className="matchhero-inner">
         <div className="flex items-center justify-between gap-3">
           <Link
@@ -109,9 +112,7 @@ export function ScoreBug({
           <div className="flex min-w-0 flex-col items-center">
             {(started || finished) && score ? (
               <p className="matchhero-score num tl-num" aria-label={`Score ${score[0]} to ${score[1]}`}>
-                {score[0]}
-                <span className="mx-[0.14em] opacity-45">-</span>
-                {score[1]}
+                <ScoreDisplay score={score} />
               </p>
             ) : (
               <p className="matchhero-score matchhero-kickoff num tl-num">

@@ -7,14 +7,13 @@
   --gap: clamp(18px, 2vw, 32px);
   --bar: calc(68px + env(safe-area-inset-top));
   --active-bg: color-mix(in srgb, var(--color-accent) 12%, var(--color-card));
-  --live: #c52d46;
+  --live: var(--color-live);
   --star: #ad6b00;
   --chrome: var(--color-card);
 }
 html[data-theme="dark"] {
-  --live: #ff6579;
   --star: #ffd46a;
-  --chrome: #14171b;
+  --chrome: #0b120f;
 }
 html .shell {
   padding-inline: var(--gap);
@@ -75,16 +74,19 @@ html :focus-visible {
   border-right: 1px solid var(--color-line);
 }
 .wordmark {
-  gap: 7px;
-  font-size: 24px;
-  font-style: italic;
-  font-weight: 900;
-  letter-spacing: -1.25px;
-  line-height: 1;
-}
-.wordmark svg {
+  position: relative;
+  width: 151px;
+  min-height: 40px;
   color: var(--color-accent);
-  width: 32px;
+}
+.dot-logo {
+  width: 100%;
+  aspect-ratio: 59 / 9;
+  background: currentColor;
+  mask: url(/touchline.svg) center / contain no-repeat;
+}
+footer .wordmark {
+  width: 120px;
 }
 .icon-btn,
 .favorite {
@@ -170,8 +172,15 @@ html :focus-visible {
 }
 .live-link {
   gap: 9px;
-  font-weight: 650;
-  color: var(--color-ink);
+  padding: 8px 12px;
+  font: 700 12px/1.3 var(--font-face-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  border-radius: 6px;
+  color: var(--live);
+  border: 1px solid color-mix(in srgb, var(--live) 40%, transparent);
+  background: var(--active-bg);
 }
 .live-link i,
 .in-play i,
@@ -187,7 +196,7 @@ html :focus-visible {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 14%, transparent);
 }
 .live-link:hover {
-  color: var(--live);
+  border-color: var(--live);
 }
 .side-nav {
   inset: var(--bar) auto 0 0;
@@ -215,7 +224,8 @@ html :focus-visible {
   font-size: 14px;
 }
 .side-nav a[aria-current="page"] {
-  background: var(--active-bg);
+  background: linear-gradient(100deg, var(--active-bg), transparent 135%);
+  box-shadow: inset 3px 0 var(--color-accent);
   color: var(--color-accent);
   font-weight: 650;
 }
@@ -225,6 +235,7 @@ html :focus-visible {
   margin-top: 19px;
 }
 .side-nav h2 {
+  font-family: var(--font-face-mono);
   justify-content: space-between;
   color: var(--color-dim);
   font-size: 11px;
@@ -300,13 +311,21 @@ html[data-theme="dark"] .league-logo,
 @media (min-width: 1024px) {
   html[data-rail="compact"]
     :is(
-      .wordmark,
       .side-nav h2,
       .side-nav a span:not([aria-hidden]),
       .side-nav .favorite,
       .side-more span
     ) {
     display: none;
+  }
+  html[data-rail="compact"] .brand-wrap {
+    width: auto;
+    border: none;
+    gap: var(--gap);
+  }
+  html[data-rail="compact"] .fold {
+    order: -1;
+    margin-inline: calc((var(--tl-rail-sm) - 36px) / 2);
   }
   html[data-rail="compact"] :is(.brand-wrap, .side-nav a, .side-nav .side-more) {
     padding: 0;
@@ -419,6 +438,8 @@ html:has(.finder[open]) {
     font-weight: 600;
   }
   .mobile-nav [aria-current] {
+    box-shadow: inset 0 2px var(--color-accent);
+    background: linear-gradient(var(--active-bg), transparent);
     color: var(--color-accent);
   }
 }
@@ -446,7 +467,7 @@ html:has(.finder[open]) {
     gap: 0;
   }
   .wordmark {
-    font-size: 22px;
+    width: min(43vw, 146px);
   }
   .finder {
     margin-top: 3dvh;
